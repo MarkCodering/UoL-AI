@@ -1,0 +1,35 @@
+# OS metadata
+.DS_Store
+Thumbs.db
+__MACOSX/
+
+# Python environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Evolution outputs & simulation logs
+evolution-output/
+**/evolution-output/
+MUJOCO_LOG.TXT
+*.log
+
+# Raw archives (extracted into src/)
+*.zip
+
+# Editor & temporary files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

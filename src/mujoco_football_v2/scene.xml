@@ -1,0 +1,59 @@
+<mujoco model="Symmetric two-goal co-evolution football">
+  <compiler angle="radian" inertiafromgeom="false"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <default><joint damping="0.02" armature="0.0005"/><geom friction="1.1 0.01 0.001" condim="3"/><default class="visual"><geom contype="0" conaffinity="0"/></default></default>
+  <visual><headlight diffuse=".65 .65 .65" ambient=".28 .28 .28" specular=".15 .15 .15"/><rgba haze=".15 .24 .34 1"/><global azimuth="135" elevation="-24" offwidth="960" offheight="640"/></visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1=".22 .38 .60" rgb2=".02 .04 .09" width="512" height="3072"/>
+    <texture type="2d" name="pitch_tex" builtin="checker" rgb1=".10 .30 .15" rgb2=".07 .23 .11" width="512" height="512"/>
+    <!-- Cube mapping is MuJoCo's supported texture mapping for primitive spheres. -->
+    <texture type="cube" name="football_tex" file="soccer_ball_texture.png"/>
+    <material name="pitch" texture="pitch_tex" texuniform="true" texrepeat="8 8" reflectance=".08"/><material name="blue" rgba=".10 .38 .72 1"/><material name="red" rgba=".80 .07 .08 1"/><material name="wheel" rgba=".025 .03 .04 1"/><material name="hub" rgba=".80 .84 .90 1"/><material name="guard" rgba="1 .78 .08 1"/><material name="marker" rgba=".95 .97 1 1"/><material name="goal_frame" rgba=".93 .96 1 1"/><material name="goal_net" rgba=".20 .72 .94 .25"/><material name="barrier" rgba=".42 .72 .82 .72"/><material name="football" texture="football_tex" texuniform="true" rgba="1 1 1 1"/>
+  </asset>
+  <!-- Player bodies and their drive actuators live in colour-specific includes. -->
+  <include file="blue_robot.xml"/>
+  <include file="red_robot.xml"/>
+  <worldbody>
+    <light name="key" pos="-1.5 -1 2.4" dir=".5 .3 -1" directional="true"/><geom name="pitch" type="plane" size="0 0 .05" material="pitch"/>
+    <!-- The ball has a mildly under-damped contact response.  Its higher
+         priority makes this response authoritative against the floor/walls;
+         random initial spin can therefore produce varied, replayable drops. -->
+    <body name="football" pos="0 0 .55"><freejoint name="football_free"/><inertial pos="0 0 0" mass=".151875" diaginertia=".00014 .00014 .00014"/><geom name="football_collision" type="sphere" size=".048" material="football" friction=".75 .01 .001" solref=".01 .3" priority="1"/></body>
+    <geom name="right_left_post" type="cylinder" pos="1.28 .29 .15" size=".014 .15" material="goal_frame"/><geom name="right_right_post" type="cylinder" pos="1.28 -.29 .15" size=".014 .15" material="goal_frame"/><geom name="right_crossbar" type="capsule" fromto="1.28 -.29 .30 1.28 .29 .30" size=".014" material="goal_frame"/><geom name="right_goal_back" type="box" pos="1.47 0 .15" size=".010 .29 .15" material="goal_net"/>
+    <geom name="left_left_post" type="cylinder" pos="-1.28 .29 .15" size=".014 .15" material="goal_frame"/><geom name="left_right_post" type="cylinder" pos="-1.28 -.29 .15" size=".014 .15" material="goal_frame"/><geom name="left_crossbar" type="capsule" fromto="-1.28 -.29 .30 -1.28 .29 .30" size=".014" material="goal_frame"/><geom name="left_goal_back" type="box" pos="-1.47 0 .15" size=".010 .29 .15" material="goal_net"/>
+    <!-- Overlapping physical boards approximate an oval arena.  The goals sit
+         inside the end curves, leaving the ball accessible after wide shots. -->
+    <geom name="barrier_00" type="box" pos="1.7629 0.0927 .10" size=".1062 .030 .10" euler="0 0 1.753285" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_01" type="box" pos="1.6952 0.2744 .10" size=".1145 .030 .10" euler="0 0 2.087638" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_02" type="box" pos="1.5623 0.4457 .10" size=".1282 .030 .10" euler="0 0 2.356946" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_03" type="box" pos="1.3693 0.5998 .10" size=".1440 .030 .10" euler="0 0 2.564989" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_04" type="box" pos="1.1238 0.7308 .10" size=".1592 .030 .10" euler="0 0 2.728760" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_05" type="box" pos=".8350 .8338 .10" size=".1720 .030 .10" euler="0 0 2.863701" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_06" type="box" pos=".5142 .9047 .10" size=".1811 .030 .10" euler="0 0 2.981087" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_07" type="box" pos=".1736 .9409 .10" size=".1859 .030 .10" euler="0 0 3.089075" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_08" type="box" pos="-.1736 .9409 .10" size=".1859 .030 .10" euler="0 0 -3.089075" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_09" type="box" pos="-.5142 .9047 .10" size=".1811 .030 .10" euler="0 0 -2.981087" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_10" type="box" pos="-.8350 .8338 .10" size=".1720 .030 .10" euler="0 0 -2.863701" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_11" type="box" pos="-1.1238 .7308 .10" size=".1592 .030 .10" euler="0 0 -2.728760" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_12" type="box" pos="-1.3693 .5998 .10" size=".1440 .030 .10" euler="0 0 -2.564989" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_13" type="box" pos="-1.5623 .4457 .10" size=".1282 .030 .10" euler="0 0 -2.356946" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_14" type="box" pos="-1.6952 .2744 .10" size=".1145 .030 .10" euler="0 0 -2.087638" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_15" type="box" pos="-1.7629 .0927 .10" size=".1062 .030 .10" euler="0 0 -1.753285" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_16" type="box" pos="-1.7629 -.0927 .10" size=".1062 .030 .10" euler="0 0 -1.388308" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_17" type="box" pos="-1.6952 -.2744 .10" size=".1145 .030 .10" euler="0 0 -1.053954" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_18" type="box" pos="-1.5623 -.4457 .10" size=".1282 .030 .10" euler="0 0 -.784646" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_19" type="box" pos="-1.3693 -.5998 .10" size=".1440 .030 .10" euler="0 0 -.576604" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_20" type="box" pos="-1.1238 -.7308 .10" size=".1592 .030 .10" euler="0 0 -.412832" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_21" type="box" pos="-.8350 -.8338 .10" size=".1720 .030 .10" euler="0 0 -.277891" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_22" type="box" pos="-.5142 -.9047 .10" size=".1811 .030 .10" euler="0 0 -.160506" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_23" type="box" pos="-.1736 -.9409 .10" size=".1859 .030 .10" euler="0 0 -.052517" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_24" type="box" pos=".1736 -.9409 .10" size=".1859 .030 .10" euler="0 0 .052517" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_25" type="box" pos=".5142 -.9047 .10" size=".1811 .030 .10" euler="0 0 .160506" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_26" type="box" pos=".8350 -.8338 .10" size=".1720 .030 .10" euler="0 0 .277891" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_27" type="box" pos="1.1238 -.7308 .10" size=".1592 .030 .10" euler="0 0 .412832" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_28" type="box" pos="1.3693 -.5998 .10" size=".1440 .030 .10" euler="0 0 .576604" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_29" type="box" pos="1.5623 -.4457 .10" size=".1282 .030 .10" euler="0 0 .784646" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_30" type="box" pos="1.6952 -.2744 .10" size=".1145 .030 .10" euler="0 0 1.053954" material="barrier" friction=".8 .01 .001"/>
+    <geom name="barrier_31" type="box" pos="1.7629 -.0927 .10" size=".1062 .030 .10" euler="0 0 1.388308" material="barrier" friction=".8 .01 .001"/>
+  </worldbody>
+</mujoco>
