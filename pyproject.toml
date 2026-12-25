@@ -1,0 +1,16 @@
+[project]
+name = "uol-ai"
+version = "0.1.0"
+description = "CM3020 coursework: co-evolving football players in MuJoCo"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "glfw>=2.11.1",
+    "graphviz>=0.21",
+    "mujoco>=4.2.0",
+    "numpy>=2.5.5",
+]
+
+[tool.uv]
+# Scripts are run in place from src/mujoco_football_v2, not installed as a package.
+package = false
